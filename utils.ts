@@ -13,7 +13,6 @@ export type NostrEvent = {
   pubkey: string
   content: string
   created_at: number
-  proof?: string
 }
 
 // from nostr-tools:
@@ -73,6 +72,8 @@ export function computeSpaceTarget(space : string, kind : number, d : string = '
   if (!space.startsWith('@')) throw new Error('space name must start with @')
 
   const key = Veritas.sha256(b4a.from(space, 'utf-8'));
+
+  
   const targetString = nostrTarget(b4a.toString(key, 'hex'), kind, d);
   return Veritas.sha256(b4a.from(targetString, 'utf-8'));
 }
@@ -84,15 +85,27 @@ export function computePubkeyTarget(pubkey: string | Uint8Array, kind : number, 
   return Veritas.sha256(b4a.from(targetString, 'utf-8'));
 }
 
+export function getProofFromTags(tags: string[][]): string {
+  for (const tag of tags) {
+    if (tag.length === 3 && tag[0] === 's') {
+      return tag[2];
+    }
+  }
+  return '';
+}
+
+
 export function computeTarget(evt: CompactEvent) : TargetInfo {
-  const anchored = evt.proof.length !== 0;
+  const proof = getProofFromTags(evt.tags);
+  const anchored = proof.length !== 0;
+  
   if (isNaN(evt.kind)) throw new Error('Invalid event kind must be a number');
 
   let space, d;
 
   for (const tag of evt.tags) {
     if (tag.length < 2) continue;
-    if (!space && anchored && tag[0] === 'space') {
+    if (!space && anchored && tag[0] === 's' && tag.length >= 2) {
       space = tag[1];
       continue;
     }

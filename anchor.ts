@@ -2,7 +2,7 @@ import fs from 'fs';
 import {Veritas, SLabel} from '@spacesprotocol/veritas';
 import b4a from 'b4a';
 import {EventRecord, CompactEvent, signableCompactEvent, TargetInfo} from './messages';
-import {log} from './utils';
+import {log, getProofFromTags} from './utils';
 
 interface Anchor {
     root: string;
@@ -98,9 +98,11 @@ export class AnchorStore {
 
   public assertAnchored(evt: CompactEvent, targetInfo: TargetInfo, prev?: EventRecord): EventRecord {
     if (!targetInfo.space) throw new Error('Not a space anchored')
-    if (evt.proof.length === 0) throw new Error('Proof needed')
-
-    const proof = this.veritas.verifyProof(evt.proof);
+    
+    const proofBase64 = getProofFromTags(evt.tags);
+    if (proofBase64.length == 0) throw new Error('Proof is needed');
+    const proofBuffer = b4a.from(proofBase64, 'base64');
+    const proof = this.veritas.verifyProof(proofBuffer);
     const space = new SLabel(targetInfo.space);
     const utxo = proof.findSpace(space);
     if (!utxo) throw new Error('No space utxo found in proof');

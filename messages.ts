@@ -12,7 +12,6 @@ export interface CompactEvent {
   binary_content: boolean,
   content: Uint8Array,
   sig: Uint8Array,
-  proof: Uint8Array
 }
 
 export interface EventRecord {
@@ -28,16 +27,14 @@ export interface TargetInfo {
 
 export function toCompactEvent(evt: NostrEvent, binary_content: boolean) : Uint8Array {
   if (!evt.sig) throw new Error('must be a signed event');
-
   return c.encode(compactEvent, {
     created_at: evt.created_at,
     kind: evt.kind,
     tags: evt.tags,
     binary_content: binary_content,
-    content:  b4a.from(evt.content, binary_content ? 'base64' : 'utf-8'),
+    content: b4a.from(evt.content, binary_content ? 'base64' : 'utf-8'),
     sig: b4a.from(evt.sig, 'hex'),
     pubkey: b4a.from(evt.pubkey, 'hex'),
-    proof: evt.proof ? b4a.from(evt.proof, 'base64') : null,
   });
 }
 
@@ -60,10 +57,8 @@ export function toEvent(evt: CompactEvent) : NostrEvent {
     tags: evt.tags,
     content: b4a.toString(evt.content || new Uint8Array(), evt.binary_content ? 'base64' : 'utf-8'),
     sig: b4a.toString(evt.sig, 'hex'),
-    proof: evt.proof ? b4a.toString(evt.proof, 'base64') : undefined
   }
 }
-
 
 export const compactEvent = {
   preencode (state: any, m: CompactEvent): void {
@@ -74,7 +69,6 @@ export const compactEvent = {
     c.bool.preencode(state, m.binary_content)
     c.buffer.preencode(state, m.content)
     c.fixed64.preencode(state, m.sig)
-    c.buffer.preencode(state, m.proof)
   },
   encode (state: any, m: CompactEvent): void {
     c.uint.encode(state, m.created_at)
@@ -84,7 +78,6 @@ export const compactEvent = {
     c.bool.encode(state, m.binary_content)
     c.buffer.encode(state, m.content)
     c.fixed64.encode(state, m.sig)
-    c.buffer.encode(state, m.proof)
   },
   decode (state: any): CompactEvent {
     return {
@@ -95,7 +88,6 @@ export const compactEvent = {
       binary_content: c.bool.decode(state),
       content: c.buffer.decode(state) || new Uint8Array,
       sig: c.fixed64.decode(state),
-      proof: c.buffer.decode(state) || new Uint8Array
     }
   }
 }
