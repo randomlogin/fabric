@@ -25,6 +25,9 @@ interface NodeResposne {
   event: CompactEvent
 }
 
+export { AnchorStore } from './anchor'
+
+
 export interface FabricOptions extends HyperDHTOptions {
     maxSize?: number;
     maxAge?: number;

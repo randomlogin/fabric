@@ -3,6 +3,11 @@
   "version": "0.0.7",
   "description": "",
   "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./anchor": "./dist/anchor.js"
+  },
+  "types": "./dist/index.d.ts",
   "scripts": {
     "prepare": "npm run build",
     "build": "tsc",
