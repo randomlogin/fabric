@@ -92,7 +92,7 @@ export function computeTarget(evt: CompactEvent) : TargetInfo {
 
   for (const tag of evt.tags) {
     if (tag.length < 2) continue;
-    if (!space && anchored && tag[0] === 'space') {
+    if (!space && anchored && (tag[0] === 's' || tag[0] === 'space')) {
       space = tag[1];
       continue;
     }
